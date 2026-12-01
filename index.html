@@ -28,8 +28,9 @@ body {
 .fondo {
     position: fixed;
     inset: 0;
+    background-color: #08090d;
     background-position: center;
-    background-size: cover;
+    background-size: contain;
     background-repeat: no-repeat;
     transition: opacity 2s ease-in-out;
     z-index: 0;
@@ -1420,12 +1421,8 @@ volumen.addEventListener("input", function() {
 // ROTACION DE FOTOGRAFIAS (MODO NAVIDAD)
 // =====================================
 
-// "auto" = activa solo en Navidad (1 al 26 de diciembre, hora de Chile)
-// "si"   = fuerza solo fotos navideñas
-// "no"   = fuerza solo fotos normales
 const MODO_NAVIDAD = "auto";
 
-// Fotos normales (quedan congeladas / fuera de rotación en Navidad)
 const imagenesNormales = [
     "foto 1.jpg",
     "foto 2.jpg",
@@ -1440,7 +1437,6 @@ const imagenesNormales = [
     "foto 11.jpg"
 ];
 
-// Fotos navideñas (5 fotos: 1 JPG + 4 PNG; solo estas rotan en Navidad)
 const imagenesNavidad = [
     "foto 12.jpg",
     "foto 13.png",
@@ -1478,7 +1474,6 @@ let fondoActivo = 1;
 fondo1.style.backgroundImage =
     `url("${encodeURI(imagenesActivas[0])}")`;
 
-// Precargar únicamente las fotografías activas de la temporada
 imagenesActivas.forEach(function(archivo) {
 
     const imagen = new Image();
@@ -1505,8 +1500,6 @@ function cambiarFotografia() {
     fondoActivo = fondoActivo === 1 ? 2 : 1;
 
 }
-
-// Cada 20 segundos
 
 setInterval(
     cambiarFotografia,
