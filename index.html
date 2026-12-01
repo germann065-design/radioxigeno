@@ -677,6 +677,16 @@ h1 {
 @media screen and (max-width: 560px)
 and (orientation: portrait) {
 
+    .fondo {
+        background-size: contain;
+        background-position: center 22%;
+        background-color: #08090d;
+    }
+
+    .overlay {
+        background: rgba(0, 0, 0, 0.56);
+    }
+
     .reloj {
         top: 18px;
         left: 18px;
@@ -1440,7 +1450,6 @@ const fotosNavidad = [
     "foto 14.png"
 ];
 
-// Cambia a true si quieres forzar Navidad en cualquier mes, o null para usar automáticamente diciembre (mes 12)
 const modoNavidadForzado = null;
 
 function esEpocaNavidadChile() {
@@ -1507,4 +1516,3 @@ setInterval(
 
 </body>
 </html>
-```[cite: 10]
