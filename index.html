@@ -28,9 +28,8 @@ body {
 .fondo {
     position: fixed;
     inset: 0;
-    background-color: #08090d;
     background-position: center;
-    background-size: contain;
+    background-size: cover;
     background-repeat: no-repeat;
     transition: opacity 2s ease-in-out;
     z-index: 0;
@@ -1418,12 +1417,10 @@ volumen.addEventListener("input", function() {
 
 
 // =====================================
-// ROTACION DE FOTOGRAFIAS (MODO NAVIDAD)
+// ROTACION DE FOTOGRAFIAS
 // =====================================
 
-const MODO_NAVIDAD = "auto";
-
-const imagenesNormales = [
+const imagenes = [
     "foto 1.jpg",
     "foto 2.jpg",
     "foto 3.jpg",
@@ -1437,34 +1434,6 @@ const imagenesNormales = [
     "foto 11.jpg"
 ];
 
-const imagenesNavidad = [
-    "foto 12.jpg",
-    "foto 13.png",
-    "foto 14.png",
-    "foto 15.png",
-    "foto 16.png"
-];
-
-function esTemporadaNavidadChile() {
-    if (MODO_NAVIDAD === "si") return true;
-    if (MODO_NAVIDAD === "no") return false;
-
-    const partes = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Santiago",
-        month: "numeric",
-        day: "numeric"
-    }).formatToParts(new Date());
-
-    const mes = Number(partes.find(p => p.type === "month").value);
-    const dia = Number(partes.find(p => p.type === "day").value);
-
-    return mes === 12 && dia >= 1 && dia <= 26;
-}
-
-const imagenesActivas = esTemporadaNavidadChile()
-    ? imagenesNavidad
-    : imagenesNormales;
-
 const fondo1 = document.getElementById("fondo1");
 const fondo2 = document.getElementById("fondo2");
 
@@ -1472,18 +1441,20 @@ let indiceFoto = 0;
 let fondoActivo = 1;
 
 fondo1.style.backgroundImage =
-    `url("${encodeURI(imagenesActivas[0])}")`;
+    `url("${imagenes[0]}")`;
 
-imagenesActivas.forEach(function(archivo) {
+// Precargar fotografías
+
+imagenes.forEach(function(archivo) {
 
     const imagen = new Image();
-    imagen.src = encodeURI(archivo);
+    imagen.src = archivo;
 
 });
 
 function cambiarFotografia() {
 
-    indiceFoto = (indiceFoto + 1) % imagenesActivas.length;
+    indiceFoto = (indiceFoto + 1) % imagenes.length;
 
     const siguiente =
         fondoActivo === 1 ? fondo2 : fondo1;
@@ -1492,7 +1463,7 @@ function cambiarFotografia() {
         fondoActivo === 1 ? fondo1 : fondo2;
 
     siguiente.style.backgroundImage =
-        `url("${encodeURI(imagenesActivas[indiceFoto])}")`;
+        `url("${imagenes[indiceFoto]}")`;
 
     siguiente.style.opacity = "1";
     anterior.style.opacity = "0";
@@ -1500,6 +1471,8 @@ function cambiarFotografia() {
     fondoActivo = fondoActivo === 1 ? 2 : 1;
 
 }
+
+// Cada 20 segundos
 
 setInterval(
     cambiarFotografia,
