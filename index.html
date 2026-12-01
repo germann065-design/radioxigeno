@@ -1417,10 +1417,10 @@ volumen.addEventListener("input", function() {
 
 
 // =====================================
-// ROTACION DE FOTOGRAFIAS
+// ROTACION DE FOTOGRAFIAS (SOLO NAVIDAD EN DICIEMBRE)
 // =====================================
 
-const imagenes = [
+const fotosNormales = [
     "foto 1.jpg",
     "foto 2.jpg",
     "foto 3.jpg",
@@ -1434,6 +1434,30 @@ const imagenes = [
     "foto 11.jpg"
 ];
 
+const fotosNavidad = [
+    "foto 12.png",
+    "foto 13.png",
+    "foto 14.png"
+];
+
+// Cambia a true si quieres forzar Navidad en cualquier mes, o null para usar automáticamente diciembre (mes 12)
+const modoNavidadForzado = null;
+
+function esEpocaNavidadChile() {
+    if (typeof modoNavidadForzado === "boolean") {
+        return modoNavidadForzado;
+    }
+    const mesChile = Number(
+        new Intl.DateTimeFormat("es-CL", {
+            timeZone: "America/Santiago",
+            month: "numeric"
+        }).format(new Date())
+    );
+    return mesChile === 12;
+}
+
+const imagenes = esEpocaNavidadChile() ? fotosNavidad : fotosNormales;
+
 const fondo1 = document.getElementById("fondo1");
 const fondo2 = document.getElementById("fondo2");
 
@@ -1443,7 +1467,7 @@ let fondoActivo = 1;
 fondo1.style.backgroundImage =
     `url("${imagenes[0]}")`;
 
-// Precargar fotografías
+// Precargar fotografías activas
 
 imagenes.forEach(function(archivo) {
 
@@ -1483,3 +1507,4 @@ setInterval(
 
 </body>
 </html>
+```[cite: 10]
