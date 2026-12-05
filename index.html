@@ -644,6 +644,132 @@ h1 {
 }
 
 /* =================================
+   VENTANA SECRETA DE METRICAS
+================================= */
+
+.panel-secreto-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(4, 6, 10, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.panel-secreto-backdrop.abierto {
+    display: flex;
+}
+
+.panel-secreto {
+    width: 100%;
+    max-width: 640px;
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(145deg, rgba(28, 31, 40, 0.98), rgba(10, 12, 18, 0.99));
+    border: 1px solid rgba(255, 173, 75, 0.45);
+    border-radius: 20px;
+    box-shadow: 0 24px 65px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+}
+
+.panel-secreto-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    border-bottom: 1px solid rgba(255, 173, 75, 0.2);
+}
+
+.panel-secreto-titulo {
+    margin: 0;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: #ffad4b;
+}
+
+.panel-secreto-sub {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #b7b8c0;
+}
+
+.panel-secreto-acciones {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-panel-secreto {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 173, 75, 0.4);
+    background: rgba(255, 173, 75, 0.14);
+    color: #ffad4b;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.btn-panel-secreto:hover {
+    background: rgba(255, 173, 75, 0.26);
+    transform: translateY(-1px);
+}
+
+.panel-secreto-resumen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 22px;
+    background: rgba(255, 155, 53, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 13px;
+}
+
+.panel-secreto-total {
+    font-size: 22px;
+    font-weight: bold;
+    color: #ffd700;
+}
+
+.panel-secreto-lista {
+    padding: 14px 22px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.fila-apoyo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 12px;
+}
+
+.fila-apoyo-ubicacion {
+    color: #ffad4b;
+    font-weight: bold;
+}
+
+.fila-apoyo-fecha {
+    color: #c8cad2;
+    font-size: 11px;
+    text-align: right;
+}
+
+/* =================================
    VENTANAS MEDIANAS Y LAPTOPS
 ================================= */
 
@@ -1257,6 +1383,30 @@ and (max-height: 380px) {
 
 </main>
 
+<!-- VENTANA SECRETA DE METRICAS -->
+
+<div class="panel-secreto-backdrop" id="panelSecretoBackdrop" role="dialog" aria-modal="true" aria-labelledby="tituloPanelSecreto">
+    <div class="panel-secreto">
+        <div class="panel-secreto-cabecera">
+            <div>
+                <h2 class="panel-secreto-titulo" id="tituloPanelSecreto">MÉTRICAS DE APOYO · RADIO OXÍGENO</h2>
+                <div class="panel-secreto-sub">Clave detectada: LA MEZCLA PERFECTA</div>
+            </div>
+            <div class="panel-secreto-acciones">
+                <button type="button" class="btn-panel-secreto" id="btnRefrescarApoyos">Actualizar</button>
+                <button type="button" class="btn-panel-secreto" id="btnCerrarPanelSecreto">Cerrar</button>
+            </div>
+        </div>
+        <div class="panel-secreto-resumen">
+            <span>Total de apoyos registrados</span>
+            <span class="panel-secreto-total" id="totalApoyosRemoto">0</span>
+        </div>
+        <div class="panel-secreto-lista" id="listaApoyosRemotos">
+            <div class="fila-apoyo-item">Cargando registros...</div>
+        </div>
+    </div>
+</div>
+
 <script>
 
 // =====================================
@@ -1278,9 +1428,10 @@ overlayFondo.addEventListener("click", alternarPausaCreditos);
 
 
 // =====================================
-// APOYO Y BURBUJA DE OXIGENO
+// APOYO Y BURBUJA DE OXIGENO + WORKER
 // =====================================
 
+const WORKER_URL = "https://apoyos-radio.germann065-108.workers.dev";
 const btnApoyo = document.getElementById("btnApoyo");
 const CLAVE_APOYO = "radio_oxigeno_apoyado";
 const CLAVE_TOTAL_APOYOS = "radio_oxigeno_apoyos_total";
@@ -1315,6 +1466,18 @@ function lanzarBurbujaOxigeno() {
     });
 }
 
+async function registrarApoyoEnWorker() {
+    try {
+        await fetch(WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nombre: "Oyente" })
+        });
+    } catch (err) {
+        console.error("No se pudo registrar el apoyo en el Worker:", err);
+    }
+}
+
 btnApoyo.addEventListener("click", function() {
     btnApoyo.classList.add("apoyado");
     localStorage.setItem(CLAVE_APOYO, "1");
@@ -1324,6 +1487,110 @@ btnApoyo.addEventListener("click", function() {
     localStorage.setItem(CLAVE_ULTIMO_APOYO, new Date().toLocaleString("es-CL", { timeZone: "America/Santiago" }));
 
     lanzarBurbujaOxigeno();
+    registrarApoyoEnWorker();
+});
+
+
+// =====================================
+// VENTANA SECRETA POR CLAVE EN TECLADO
+// =====================================
+
+const CLAVE_SECRETA_LIMPIA = "LAMEZCLAPERFECTA";
+const panelSecretoBackdrop = document.getElementById("panelSecretoBackdrop");
+const btnCerrarPanelSecreto = document.getElementById("btnCerrarPanelSecreto");
+const btnRefrescarApoyos = document.getElementById("btnRefrescarApoyos");
+const totalApoyosRemoto = document.getElementById("totalApoyosRemoto");
+const listaApoyosRemotos = document.getElementById("listaApoyosRemotos");
+
+let bufferTeclas = "";
+
+function escaparTexto(texto) {
+    const div = document.createElement("div");
+    div.textContent = texto || "";
+    return div.innerHTML;
+}
+
+async function cargarMetricasApoyo() {
+    totalApoyosRemoto.textContent = "...";
+    listaApoyosRemotos.innerHTML = '<div class="fila-apoyo-item">Consultando registros en Cloudflare...</div>';
+
+    try {
+        const res = await fetch(WORKER_URL, { method: "GET" });
+        const data = await res.json();
+
+        if (!data.ok) {
+            throw new Error(data.error || "Respuesta no válida");
+        }
+
+        totalApoyosRemoto.textContent = String(data.total ?? 0);
+
+        if (!Array.isArray(data.items) || data.items.length === 0) {
+            listaApoyosRemotos.innerHTML = '<div class="fila-apoyo-item">Aún no hay apoyos guardados.</div>';
+            return;
+        }
+
+        listaApoyosRemotos.innerHTML = data.items.map(function(item) {
+            return (
+                '<div class="fila-apoyo-item">' +
+                    '<span class="fila-apoyo-ubicacion">👍 ' + escaparTexto(item.ubicacion || "Desconocido") + '</span>' +
+                    '<span class="fila-apoyo-fecha">' + escaparTexto(item.fecha || "") + '</span>' +
+                '</div>'
+            );
+        }).join("");
+    } catch (err) {
+        totalApoyosRemoto.textContent = "—";
+        listaApoyosRemotos.innerHTML = '<div class="fila-apoyo-item">Error al cargar datos: ' + escaparTexto(err.message) + '</div>';
+    }
+}
+
+function abrirPanelSecreto() {
+    panelSecretoBackdrop.classList.add("abierto");
+    cargarMetricasApoyo();
+}
+
+function cerrarPanelSecreto() {
+    panelSecretoBackdrop.classList.remove("abierto");
+}
+
+btnCerrarPanelSecreto.addEventListener("click", cerrarPanelSecreto);
+btnRefrescarApoyos.addEventListener("click", cargarMetricasApoyo);
+
+panelSecretoBackdrop.addEventListener("click", function(evento) {
+    if (evento.target === panelSecretoBackdrop) {
+        cerrarPanelSecreto();
+    }
+});
+
+document.addEventListener("keydown", function(evento) {
+    if (evento.key === "Escape" && panelSecretoBackdrop.classList.contains("abierto")) {
+        cerrarPanelSecreto();
+        return;
+    }
+
+    const objetivo = evento.target;
+    const estaEscribiendoEnCampo = objetivo && (
+        objetivo.tagName === "INPUT" ||
+        objetivo.tagName === "TEXTAREA" ||
+        objetivo.isContentEditable
+    );
+
+    if (estaEscribiendoEnCampo) return;
+
+    if (evento.key.length === 1) {
+        const letraLimpia = evento.key
+            .toUpperCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^A-Z0-9]/g, "");
+
+        if (letraLimpia) {
+            bufferTeclas = (bufferTeclas + letraLimpia).slice(-CLAVE_SECRETA_LIMPIA.length);
+            if (bufferTeclas === CLAVE_SECRETA_LIMPIA) {
+                bufferTeclas = "";
+                abrirPanelSecreto();
+            }
+        }
+    }
 });
 
 
